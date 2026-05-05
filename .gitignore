@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.eggs/
+*.egg-info/
+*.egg
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Editors
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Experiment artifacts
+runs/
+outputs/
+checkpoints/
+wandb/
+mlruns/
+logs/
+*.log
+*.pt
+*.bin
+*.safetensors
+
+# Data caches
+data/raw/
+data/cache/
+.cache/
+hf_cache/
+~/.cache/huggingface/
+
+# Secrets
+.env
+*.key
+.pytest_cache/

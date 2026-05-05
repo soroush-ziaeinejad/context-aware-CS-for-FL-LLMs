@@ -1,0 +1,38 @@
+# Full baseline matrix. Each entry pairs a vanilla baseline with its
+# context-aware (CA) counterpart and runs them on the same data partition,
+# seed grid, and round budget so results are directly comparable.
+common:
+  seeds: [0, 1, 2]
+  rounds: 50
+  num_clients: 20
+  clients_per_round: 5
+  model: EleutherAI/pythia-410m
+  datasets:
+    - dolly
+    - alpaca
+    - medqa
+    - gsm8k
+    - samsum
+
+pairs:
+  - id: fedavg
+    vanilla:   { strategy: fedavg,      selection: random          }
+    ca:        { strategy: ca_fedavg,   selection: j_score         }
+  - id: fedprox
+    vanilla:   { strategy: fedprox,     selection: random          }
+    ca:        { strategy: ca_fedprox,  selection: j_score         }
+  - id: poc
+    vanilla:   { strategy: fedavg,      selection: power_of_choice }
+    ca:        { strategy: fedavg,      selection: ca_poc          }
+  - id: lora
+    vanilla:   { adapter: lora                                     }
+    ca:        { adapter: ca_lora                                  }
+  - id: prompt
+    vanilla:   { adapter: prompt                                   }
+    ca:        { adapter: ca_prompt                                }
+  - id: fair
+    vanilla:   { strategy: q_ffl                                   }
+    ca:        { strategy: j_score_fair                            }
+  - id: personal
+    vanilla:   { strategy: ditto                                   }
+    ca:        { strategy: ca_personalized                         }

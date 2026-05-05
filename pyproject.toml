@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ca-fl-llm"
+version = "0.0.1"
+description = "Context-aware client selection for federated LLM fine-tuning (J-score, Flower)."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Soroush Ziaeinejad" }]
+license = { text = "MIT" }
+dependencies = [
+  "flwr[simulation]>=1.13.0",
+  "torch>=2.2.0",
+  "transformers>=4.44.0",
+  "peft>=0.12.0",
+  "datasets>=2.20.0",
+  "accelerate>=0.33.0",
+  "evaluate>=0.4.2",
+  "numpy>=1.26.0",
+  "pandas>=2.2.0",
+  "pyyaml>=6.0.1",
+  "tqdm>=4.66.0",
+  "scikit-learn>=1.4.0",
+  "matplotlib>=3.8.0",
+  "rich>=13.7.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

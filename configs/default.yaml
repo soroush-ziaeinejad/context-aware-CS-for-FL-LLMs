@@ -1,0 +1,42 @@
+# Default config — small smoke run
+experiment:
+  name: smoke
+  seed: 42
+  output_dir: ./runs/smoke
+
+federated:
+  num_clients: 4
+  rounds: 2
+  clients_per_round: 2
+  selection: random          # random | power_of_choice | j_score
+  strategy: fedavg           # fedavg | fedprox | ca_fedavg
+
+model:
+  name_or_path: EleutherAI/pythia-160m
+  adapter: lora              # lora | ca_lora | full | prompt
+  lora:
+    r: 8
+    alpha: 16
+    dropout: 0.05
+    target_modules: ["query_key_value"]
+
+training:
+  local_epochs: 1
+  per_device_batch_size: 4
+  grad_accum_steps: 1
+  learning_rate: 2.0e-4
+  max_steps_per_round: 50
+  max_seq_len: 512
+
+data:
+  dataset: dolly             # dolly | alpaca | medqa | gsm8k | samsum
+  partition:
+    scheme: dirichlet        # iid | dirichlet | by_category
+    alpha: 0.3
+
+j_score:
+  enabled: true
+  weights:
+    accuracy: 0.5
+    fairness: 0.3
+    cost: 0.2

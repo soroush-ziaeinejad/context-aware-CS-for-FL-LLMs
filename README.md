@@ -104,14 +104,39 @@ Models:
 ```bash
 # 1. Create env (Python 3.10+)
 python -m venv .venv && source .venv/bin/activate
+
+# 2a. Synthetic experiment that *actually runs* the real strategy code
+#     (no LLM, no GB-scale downloads -- runs in seconds)
+pip install numpy scikit-learn matplotlib pyyaml pytest
+python scripts/run_synthetic_experiment.py --rounds 30 --seeds 0 1 2 3 4 --alpha 0.1
+# -> writes runs/synthetic/results.csv, runs/synthetic/summary.csv,
+#    runs/synthetic/results.png
+
+# 2b. Smoke tests (5 fast unit tests for the strategy / metric code)
+pytest tests/ -v
+
+# 3. (Heavier) Real LLM federated training -- requires the full deps
 pip install -r requirements.txt
-
-# 2. Smoke test (tiny model, 2 clients, 2 rounds)
-python scripts/run_experiment.py --config configs/default.yaml
-
-# 3. Run the full baseline matrix on a benchmark
-python scripts/compare_baselines.py --config configs/benchmarks.yaml
+python scripts/run_experiment.py --config configs/default.yaml         # WIP
+python scripts/compare_baselines.py --config configs/benchmarks.yaml   # WIP
 ```
+
+### Reading the synthetic experiment output
+
+`run_synthetic_experiment.py` runs four configurations on the same non-IID
+data and the same seeds, so the differences are due purely to the
+selection / aggregation strategy:
+
+| Method | What's "vanilla" | What's "context-aware" |
+|---|---|---|
+| FedAvg + Random | aggregation **and** selection | — |
+| FedAvg + J-score | aggregation | selection |
+| CA-FedAvg + Random | selection | aggregation |
+| CA-FedAvg + J-score | — | both |
+
+Numbers reported: global test accuracy, per-class fairness
+(``1 - std/mean`` of per-class recall), and the aggregate J-score with
+weights `(0.5, 0.3, 0.2)` for `(accuracy, fairness, cost)`.
 
 ---
 

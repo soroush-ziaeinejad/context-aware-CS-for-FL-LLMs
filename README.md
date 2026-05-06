@@ -117,9 +117,24 @@ pytest tests/ -v
 
 # 3. (Heavier) Real LLM federated training -- requires the full deps
 pip install -r requirements.txt
-python scripts/run_experiment.py --config configs/default.yaml         # WIP
-python scripts/compare_baselines.py --config configs/benchmarks.yaml   # WIP
+
+# Smoke run with a tiny gpt2 (~1 minute on CPU, downloads ~10 MB):
+python scripts/run_llm_experiment.py \
+    --model sshleifer/tiny-gpt2 --dataset toy \
+    --num-clients 4 --rounds 3 --strategy fedavg --adapter lora
+
+# Real run with pythia-160m on Dolly-15k (CPU minutes -> hours; faster on GPU):
+python scripts/run_llm_experiment.py \
+    --model EleutherAI/pythia-160m --dataset dolly --max-examples 1000 \
+    --num-clients 6 --rounds 5 --strategy ca_fedavg --adapter ca_lora \
+    --target-modules query_key_value
 ```
+
+The runner produces ``runs/llm/<strategy>_<adapter>.csv`` with per-round
+metrics including aggregated train loss, eval loss, and (for ca_fedavg)
+the mean client J-score used for aggregation weighting. Run the four
+strategy x adapter combinations and compare CSVs to reproduce the
+"context-aware beats vanilla" story on real LoRA-tuning of an LLM.
 
 ### Reading the synthetic experiment output
 

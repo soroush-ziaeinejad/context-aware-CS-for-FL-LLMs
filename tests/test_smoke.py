@@ -62,3 +62,35 @@ def test_ca_fedavg_aggregation_matches_when_uniform():
     expected = [np.mean([c[i] for c in clients], axis=0) for i in range(2)]
     for a, e in zip(agg, expected):
         assert np.allclose(a, e, atol=1e-6)
+
+
+def test_llm_modules_import_without_heavy_deps():
+    """training.py / client.py / server.py must import without
+    torch/flwr/transformers being installed (heavy deps are lazy)."""
+    import ca_fl_llm.training as T
+    import ca_fl_llm.client as C
+    import ca_fl_llm.server as S
+
+    cfg = T.LocalTrainConfig(max_steps=1)
+    assert cfg.learning_rate > 0
+    assert C.ClientRuntime
+    assert S.ServerConfig().rounds > 0
+
+
+def test_format_instruction_example():
+    from ca_fl_llm.training import format_instruction_example
+    s = format_instruction_example({"instruction": "Q?", "response": "A."})
+    assert "Q?" in s and "A." in s
+    s2 = format_instruction_example({"instruction": "Q", "context": "ctx", "response": "A"})
+    assert "ctx" in s2
+
+
+def test_context_encoder_dim_and_vector():
+    from ca_fl_llm.context import ClientContext, ContextEncoder
+    ctx = ClientContext(client_id="c0", num_examples=10, label_entropy=1.5,
+                        domain_id=2, seq_len_mean=24.0, compute_score=0.7,
+                        bandwidth_score=0.8, j_score_ema=0.5, rounds_seen=3)
+    enc = ContextEncoder()
+    v = enc.encode(ctx)
+    assert v.shape == (enc.dim,) == (8,)
+    assert v.dtype.kind == "f"

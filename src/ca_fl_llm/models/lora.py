@@ -26,7 +26,7 @@ def build_lora_model(model_name_or_path: str, cfg: LoRAConfig):
     tok = AutoTokenizer.from_pretrained(model_name_or_path, use_fast=True)
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
-    model = AutoModelForCausalLM.from_pretrained(model_name_or_path)
+    base = AutoModelForCausalLM.from_pretrained(model_name_or_path)
 
     peft_cfg = LoraConfig(
         r=cfg.r,
@@ -36,5 +36,5 @@ def build_lora_model(model_name_or_path: str, cfg: LoRAConfig):
         bias="none",
         task_type=TaskType.CAUSAL_LM,
     )
-    model = get_peft_model(model, peft_cfg)
+    model = get_peft_model(base, peft_cfg)
     return model, tok
